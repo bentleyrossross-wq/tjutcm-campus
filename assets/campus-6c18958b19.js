@@ -1,8 +1,71 @@
 import THREE from './three-20f2e5eb27.js';
-import {site,region} from './landform-5f8612fdc8.js';
+import {site,region} from './landform-3becd46ded.js';
 const lightMode=window.compactTerrain;
-const assets={"classes.png":"assets/classes-9ca472f5b8.png","day.jpg":"assets/day-e98300c5ef.jpg","dusk.jpg":"assets/dusk-521f511b08.jpg","fine.jpg":"assets/fine-84ffcd559b.jpg","gold.jpg":"assets/gold-d65a727a22.jpg","region.jpg":"assets/region-0070dc4e66.jpg","site.jpg":"assets/site-7536a84f04.jpg","structure.jpg":"assets/structure-19eedde5ef.jpg","warm.jpg":"assets/warm-14a323e694.jpg","wave.jpg":"assets/wave-984ee5e4d7.jpg","tjutcmBasket.webp":"assets/tjutcmBasket-18a3d4dd4f.webp","tjutcmVolley.webp":"assets/tjutcmVolley-d306538c98.webp","trackEast.webp":"assets/trackEast-bf3a82c1f2.webp","trackWest.webp":"assets/trackWest-763bc5b2d9.webp","artBotanical.webp":"assets/artBotanical-c7147b911e.webp","artCoast.webp":"assets/artCoast-b195815831.webp","artDisk.webp":"assets/artDisk-bcf9d18f40.webp","artEarth.webp":"assets/artEarth-61a8483b3f.webp","artGate.webp":"assets/artGate-38aa7d2395.webp","artLawn.webp":"assets/artLawn-7e2fd999bc.webp","artRelief.webp":"assets/artRelief-0cdd100db9.webp","artStone.webp":"assets/artStone-913d32c234.webp","foliage-ash.webp":"assets/foliage-ash-07c8206df5.webp","foliage-aspen.webp":"assets/foliage-aspen-444aa99bc7.webp","foliage-detail.webp":"assets/foliage-detail-11db2c3795.webp","foliage-elm.webp":"assets/foliage-elm-e370bfad94.webp","foliage-pine.webp":"assets/foliage-pine-c0c4c31150.webp","foliage-plane.webp":"assets/foliage-plane-80ce7a3aa8.webp","foliage-poplar.webp":"assets/foliage-poplar-18f948937c.webp","foliage-shrub.webp":"assets/foliage-shrub-8776ebc5d9.webp","foliage-willow.webp":"assets/foliage-willow-f44e0ad6c3.webp"};
-if(lightMode) Object.assign(assets,{"region.jpg":"assets/compact-region-69e6b98320.jpg","site.jpg":"assets/compact-site-a2793c80de.jpg"});
+import initial from './first-view-74a8a0206e.js';
+const detailURLs={"classes.png":"assets/classes-9ca472f5b8.png","day.jpg":"assets/day-e98300c5ef.jpg","dusk.jpg":"assets/dusk-521f511b08.jpg","fine.jpg":"assets/fine-84ffcd559b.jpg","gold.jpg":"assets/gold-d65a727a22.jpg","region.jpg":"assets/region-0070dc4e66.jpg","site.jpg":"assets/site-7536a84f04.jpg","structure.jpg":"assets/structure-19eedde5ef.jpg","warm.jpg":"assets/warm-14a323e694.jpg","wave.jpg":"assets/wave-984ee5e4d7.jpg","tjutcmBasket.webp":"assets/tjutcmBasket-18a3d4dd4f.webp","tjutcmVolley.webp":"assets/tjutcmVolley-d306538c98.webp","trackEast.webp":"assets/trackEast-bf3a82c1f2.webp","trackWest.webp":"assets/trackWest-763bc5b2d9.webp","artBotanical.webp":"assets/artBotanical-c7147b911e.webp","artCoast.webp":"assets/artCoast-b195815831.webp","artDisk.webp":"assets/artDisk-bcf9d18f40.webp","artEarth.webp":"assets/artEarth-61a8483b3f.webp","artGate.webp":"assets/artGate-38aa7d2395.webp","artLawn.webp":"assets/artLawn-7e2fd999bc.webp","artRelief.webp":"assets/artRelief-0cdd100db9.webp","artStone.webp":"assets/artStone-913d32c234.webp","foliage-ash.webp":"assets/foliage-ash-07c8206df5.webp","foliage-aspen.webp":"assets/foliage-aspen-444aa99bc7.webp","foliage-detail.webp":"assets/foliage-detail-11db2c3795.webp","foliage-elm.webp":"assets/foliage-elm-e370bfad94.webp","foliage-pine.webp":"assets/foliage-pine-c0c4c31150.webp","foliage-plane.webp":"assets/foliage-plane-80ce7a3aa8.webp","foliage-poplar.webp":"assets/foliage-poplar-18f948937c.webp","foliage-shrub.webp":"assets/foliage-shrub-8776ebc5d9.webp","foliage-willow.webp":"assets/foliage-willow-f44e0ad6c3.webp"};
+const portableURLs={"region.jpg":"assets/compact-region-69e6b98320.jpg","site.jpg":"assets/compact-site-a2793c80de.jpg"};
+const assets=Object.create(null);
+// Show lightweight versions of all surfaces first. Each full-resolution map replaces its matching image when ready.
+const textureSlots=new Map();
+const loadThreeTexture=THREE.TextureLoader.prototype.load;
+for(const [key,value] of Object.entries(initial))assets[key]=value;
+const namesByURL=new Map(Object.keys(assets).map(k=>[assets[k],k]));
+THREE.TextureLoader.prototype.load=function(url,...args){
+ const tex=loadThreeTexture.call(this,url,...args);
+ const key=namesByURL.get(url);
+ if(key){
+  if(!textureSlots.has(key))textureSlots.set(key,[]);
+  textureSlots.get(key).push(tex)
+ }
+ return tex
+};
+let refreshTimer,rerenderCanopy=false;
+function updateHighlights(){
+ clearTimeout(refreshTimer);
+ refreshTimer=setTimeout(()=>{
+  if(rerenderCanopy){
+   nearS.needsUpdate=true;farS.needsUpdate=true;renderer.shadowMap.needsUpdate=true;rerenderCanopy=false
+  }
+  requestPaint(true)
+ },225)
+}
+async function loadNextSize(key,path){
+ const img=new Image();img.decoding='async';img.fetchPriority='low';
+ img.src=path;
+ await img.decode();
+ if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth>renderer.capabilities.maxTextureSize||img.naturalHeight>renderer.capabilities.maxTextureSize)return;
+ for(const tex of textureSlots.get(key)||[]){
+  tex.dispose();tex.image=img;tex.needsUpdate=true;
+ }
+ if(key.startsWith('foliage'))rerenderCanopy=true;
+ updateHighlights();
+}
+async function restoreDetails(){
+ const compact=!!lightMode||navigator.connection?.saveData;
+ const files={...detailURLs,...(compact?portableURLs:{})};
+ const priority=['structure.jpg','classes.png','gold.jpg','fine.jpg','foliage-ash.webp','wave.jpg','foliage-elm.webp','trackEast.webp','trackWest.webp','foliage-plane.webp','foliage-willow.webp'];
+ let jobs=Object.keys(files).filter(k=>textureSlots.has(k));
+ if(navigator.connection?.saveData)jobs=jobs.filter(k=>['classes.png','site.jpg','gold.jpg','structure.jpg'].includes(k));
+ const rank=k=>priority.includes(k)?priority.indexOf(k):k==='region.jpg'?90:k==='site.jpg'?20:k==='foliage-detail.webp'?70:30;
+ jobs.sort((a,b)=>rank(a)-rank(b));
+ if(!compact)jobs.splice(0,0,'mediumSite');
+ async function next(){
+  while(jobs.length){
+   let id=jobs.shift();const key=id==='mediumSite'?'site.jpg':id;
+   const url=id==='mediumSite'?portableURLs[key]:files[key];
+   if(id==='mediumSite'&&landTex.image.naturalWidth>=3072)continue;
+   try{
+    if(id==='mediumSite'){
+     const temp=new Image();temp.decoding='async';temp.fetchPriority='low';temp.src=url;await temp.decode();
+     if(landTex.image.naturalWidth<temp.naturalWidth){landTex.dispose();landTex.image=temp;landTex.needsUpdate=true;updateHighlights()}
+    }else await loadNextSize(key,url)
+   }catch{}
+  }
+ }
+ await Promise.all(Array.from({length:compact?3:4},next));
+ if(rerenderCanopy)updateHighlights();
+}
+
 function buildLibrary(G) {
   // North and south pavilions share a glazed central hall. All measurements in metres.
   const {box,beam,post,face,sign,windowBay}=G;
@@ -3728,6 +3791,7 @@ const G={THREE,scene,box,beam,post,face,tri,sign,hip,windowBay,shadow,assets};
 
 
 function asBuffer(b64,view=Uint8Array){
+ if(b64 instanceof view)return b64;
  const a=atob(b64),n=a.length,b=new Uint8Array(n);
  for(let i=0;i<n;i++)b[i]=a.charCodeAt(i);
  return new view(b.buffer)
@@ -5561,7 +5625,7 @@ function turf(){
 const view=$$('view'),loadText=$$('loadText'),progress=$$('progress');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let mapsReady=false,loaded=false;
-THREE.DefaultLoadingManager.onError=x=>{console.warn('Texture failed',x.slice(0,120));renderError('A campus texture failed to load. Check your connection and try again.');};
+THREE.DefaultLoadingManager.onError=x=>{console.warn('Could not decode a texture');renderError('A campus texture failed to load. Check your connection and try again.');};
 THREE.DefaultLoadingManager.onProgress=(_,n,total)=>{progress.style.width=Math.max(45,45+n/Math.max(1,total)*51)+'%'};
 THREE.DefaultLoadingManager.onLoad=()=>{mapsReady=true};
 function buildAll(){
@@ -5982,8 +6046,10 @@ function start(){
   display(true);
   loaded=true;
   document.body.classList.add('live');
+  setTimeout(restoreDetails,480);
   progress.style.width='100%';
   setTimeout(()=>{if(!$$('loading').classList.contains('failed'))$$('loading').style.display='none'},430);
  })
 }
 setTimeout(start,16);
+

@@ -21,10 +21,11 @@
 <meta name="twitter:description" content="Walk across Tianjin University of Traditional Chinese Medicine’s Jinghai campus in an interactive 3D model. Visit the library, gardens, and plazas in four lighting conditions.">
 <meta name="twitter:image" content="https://bentleyrossross-wq.github.io/tjutcm-campus/assets/jinghai.jpg">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="modulepreload" href="assets/campus-c485360bd7.js">
+<link rel="modulepreload" href="assets/campus-6c18958b19.js">
 <link rel="modulepreload" href="assets/three-20f2e5eb27.js">
-<link rel="modulepreload" href="assets/landform-5f8612fdc8.js">
-<link rel="preload" as="image" href="assets/jinghai.jpg" fetchpriority="high">
+<link rel="modulepreload" href="assets/landform-3becd46ded.js">
+<link rel="preload" as="image" href="assets/jinghai-small-687363fcbf.webp" fetchpriority="high">
+<link rel="modulepreload" href="assets/first-view-74a8a0206e.js">
 <style>
 :root{color-scheme:light;--text:#152a25;--paper:#fcfcf8;--solid:#163c34;--gap:26px;--stroke:rgba(22,52,43,.12);--frame:0 6px 26px #0f251e24,0 1px 5px #0f181519}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -147,7 +148,7 @@ details{margin-top:13px;border-top:1px solid var(--stroke);padding-top:12px}summ
  #stops button b{width:16px;height:16px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#loading{background:#20352f url('assets/jinghai.jpg') center 53%/cover no-repeat;color:#fff;isolation:isolate;Grid-template-columns:min(100%,760px);align-items:end;justify-items:center;place-content:end center}
+#loading{background:#20352f url('assets/jinghai-small-687363fcbf.webp') center 53%/cover no-repeat;color:#fff;isolation:isolate;grid-template-columns:min(100%,760px);align-items:end;justify-items:center;place-content:end center}
 #loading::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,#0c212218,#0a231e03 24%,#091e1966 64%,#081d19e0 100%)}
 #loading .caption{padding:24px 18px max(56px,calc(env(safe-area-inset-bottom) + 32px));width:100%;text-shadow:0 1px 5px #112c2770}
 #loading .emblem{width:53px;height:53px;margin:auto auto 15px}
@@ -287,13 +288,12 @@ if(!supported)renderError('This tour needs WebGL 2. Open it in a current browser
 else {
  const progress=document.getElementById('progress');
  progress.style.width='18%';
- const variants=[["assets/site-7536a84f04.jpg","assets/region-0070dc4e66.jpg"],["assets/compact-site-a2793c80de.jpg","assets/compact-region-69e6b98320.jpg"]];
- const picked=variants[window.compactTerrain?1:0];
- for(const path of picked){
-  const preload=document.createElement('link');
-  preload.rel='preload';preload.as='image';preload.href=path;preload.crossOrigin='anonymous';document.head.appendChild(preload);
- }
- import('./assets/campus-c485360bd7.js').catch(e=>{
+ let pct=19;
+ const tick=setInterval(()=>{
+  if(document.body.classList.contains('live')||document.getElementById('loading').classList.contains('failed')||parseInt(progress.style.width)>44){clearInterval(tick);return}
+  pct+=(43-pct)*.068;progress.style.width=pct+'%';
+ },260);
+ import('./assets/campus-6c18958b19.js').catch(e=>{
   console.error(e);
   renderError('The campus could not finish loading. Check your connection and try again.');
  });
